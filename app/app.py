@@ -1,4 +1,6 @@
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.messages import HumanMessage, AIMessage
 from llm import get_llm
@@ -21,6 +23,9 @@ app = FastAPI(
     version="1.0",
     description="An intelligent chatbot API server powered by Gemini 2.5 and LangChain"
 )
+
+# Mount static files
+app.mount("/static", StaticFiles(directory="static"), name="static")
 logging.info("Initialized Arch 64 FastAPI server")
 
 # Simple in-memory history (Note: This will be shared across all users)
@@ -34,11 +39,7 @@ logging.info("Initialized output parser")
 
 @app.get("/")
 async def index():
-    return {
-        "status": "success",
-        "response": "Welcome to Arch 64 Chatbot API",
-        "name": "Arch 64"
-    }
+    return FileResponse("static/index.html")
 
 @app.post("/api/chatbot")
 async def chatbot(chat_req: ChatReq):
